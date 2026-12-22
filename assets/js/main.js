@@ -47,8 +47,8 @@
   /* ---------- Hero carousel ---------- */
   var heroEl = document.querySelector('[data-hero]');
   if (heroEl) {
-    var slides = heroEl.querySelectorAll('.hero__slide');
-    var bgs = heroEl.querySelectorAll('.hero__bg-slide');
+    var slides = heroEl.querySelectorAll('.hero__bg-slide');
+    var bgs = [];
     var dots = heroEl.querySelectorAll('.hero__dot');
     var prev = heroEl.querySelector('[data-prev]');
     var next = heroEl.querySelector('[data-next]');

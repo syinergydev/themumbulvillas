@@ -1303,3 +1303,170 @@ em, .italic { font-style: italic; color: var(--wood); }
   .hero__slide { transform: none; }
   .photo:hover img { transform: none; }
 }
+
+/* =====================================================================
+   REVISI v2 — hero full-screen tanpa blur, hero halaman foto,
+   villa rail, swipe mobile, dan penyesuaian footer
+   ===================================================================== */
+
+/* Hero beranda: foto asli full-bleed, tanpa blur */
+.hero {
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  background: var(--forest-3);
+  align-items: center;
+}
+.hero__bg { position: absolute; inset: 0; z-index: 0; }
+.hero__bg-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: none;
+  filter: none;
+  background: none;
+  transition: opacity 1.6s var(--ease);
+}
+.hero__bg-slide.is-active { opacity: 1; }
+.hero__bg-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+  transform: scale(1.02);
+  transition: transform 7s linear;
+}
+.hero__bg-slide.is-active img { transform: scale(1.08); }
+.hero__shade {
+  background:
+    linear-gradient(90deg, rgba(14, 30, 24, 0.88) 0%, rgba(14, 30, 24, 0.6) 36%, rgba(14, 30, 24, 0.14) 70%, rgba(14, 30, 24, 0.04) 100%),
+    linear-gradient(0deg, rgba(14, 30, 24, 0.55) 0%, rgba(14, 30, 24, 0) 30%),
+    linear-gradient(180deg, rgba(14, 30, 24, 0.45) 0%, rgba(14, 30, 24, 0) 18%);
+}
+.hero__inner {
+  grid-template-columns: minmax(0, 1fr);
+  padding: calc(var(--header-h) + 32px) var(--gutter) 150px;
+  align-items: center;
+  height: 100%;
+}
+.hero__copy { max-width: 600px; }
+.hero__copy .eyebrow { color: #e6dcc7; }
+.hero__controls { bottom: 34px; justify-content: flex-start; }
+.hero__dots { gap: 8px; }
+.hero__dot { width: 30px; }
+.hero__dot::before { width: 30px; }
+.hero__arrows { margin-left: 8px; }
+.hero__frame { display: none; }
+
+/* Hero halaman internal: satu foto besar */
+.page-hero--photo {
+  min-height: clamp(460px, 80vh, 760px);
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  background: var(--forest-3);
+  overflow: hidden;
+}
+.page-hero--photo .page-hero__bg {
+  position: absolute;
+  inset: 0;
+  filter: none;
+  transform: none;
+  opacity: 1;
+  background: none;
+}
+.page-hero--photo .page-hero__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos, 50% 35%);
+}
+.page-hero--photo::after {
+  background:
+    linear-gradient(90deg, rgba(14, 30, 24, 0.9) 0%, rgba(14, 30, 24, 0.62) 40%, rgba(14, 30, 24, 0.12) 78%, rgba(14, 30, 24, 0.05) 100%),
+    linear-gradient(0deg, rgba(14, 30, 24, 0.5) 0%, rgba(14, 30, 24, 0) 40%);
+}
+.page-hero--photo .container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding-top: calc(var(--header-h) + 36px);
+  padding-bottom: clamp(48px, 6vw, 84px);
+}
+.page-hero--photo .page-hero__grid { grid-template-columns: minmax(0, 1fr); max-width: 660px; }
+.page-hero--photo .page-hero__crumbs { margin-bottom: 22px; }
+
+/* Villa rail: 5 kartu, desktop 2-3-kartu, mobile swipe */
+.villa-rail {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 32px);
+}
+.villa-rail > .card { grid-column: span 2; }
+.villa-rail > .card:nth-child(n+4) { grid-column: span 3; }
+
+/* Swipe horizontal untuk mobile */
+.swipe-hint {
+  display: none;
+  font-size: 0.82rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin: 4px 0 0;
+}
+
+@media (max-width: 960px) {
+  .hero__inner { padding-bottom: 170px; }
+  .hero__shade {
+    background:
+      linear-gradient(180deg, rgba(14, 30, 24, 0.35) 0%, rgba(14, 30, 24, 0.5) 30%, rgba(14, 30, 24, 0.86) 70%, rgba(14, 30, 24, 0.96) 100%);
+  }
+  .hero { align-items: flex-end; }
+  .hero__inner {
+    align-items: flex-end;
+    align-content: end;
+    height: 100%;
+    padding: calc(var(--header-h) + 24px) var(--gutter) 150px;
+  }
+  .hero__copy { max-width: none; }
+  .hero__title { font-size: clamp(2.2rem, 8.5vw, 3.3rem); }
+  .hero__bg-slide img { object-position: 50% 30%; }
+  .page-hero--photo::after {
+    background: linear-gradient(180deg, rgba(14, 30, 24, 0.3) 0%, rgba(14, 30, 24, 0.55) 35%, rgba(14, 30, 24, 0.92) 100%);
+  }
+  .villa-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .villa-rail > .card,
+  .villa-rail > .card:nth-child(n+4) { grid-column: auto; }
+}
+
+@media (max-width: 720px) {
+  .hero { min-height: 620px; }
+  .hero__inner { padding-bottom: 160px; }
+  .hero__controls { bottom: 26px; }
+  .hero__lead { font-size: 0.95rem; margin-bottom: 20px; }
+  .hero__facts { display: none; }
+  .hero__dot { width: 24px; }
+  .hero__dot::before { width: 24px; }
+
+  .villa-rail { display: flex; }
+  .swipe,
+  .villa-rail {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 16px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 4px var(--gutter) 18px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .swipe::-webkit-scrollbar,
+  .villa-rail::-webkit-scrollbar { display: none; }
+  .swipe > *,
+  .villa-rail > * {
+    flex: 0 0 min(80vw, 320px);
+    scroll-snap-align: start;
+    grid-column: auto;
+  }
+  .swipe-hint { display: block; }
+  .site-footer { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+}

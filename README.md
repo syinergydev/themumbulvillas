@@ -18,16 +18,24 @@ Belum dipublikasikan. Deploy hanya setelah persetujuan pemilik.
 - `assets/img/` — foto WebP responsif (800 px dan 1600 px), logo mark putih transparan
 - `assets/MENU-MIEBER-2025.pdf` — menu restoran (harga 2025, perlu konfirmasi)
 
-## Yang WAJIB diganti sebelum publikasi
-- Di semua file HTML, `sitemap.xml`, dan `robots.txt`, ganti `https://GANTI-DOMAIN.example` dengan domain resmi.
-  Alamat ini dipakai untuk canonical, Open Graph, dan sitemap. Cari dan ganti teks tersebut di editor.
+## Alamat publik
+- GitHub Pages: https://syinergydev.github.io/themumbulvillas/ (dipakai untuk canonical, Open Graph, dan sitemap).
+- Semua link memakai path relatif (`villa-dan-kamar.html`, bukan `/villa-dan-kamar/`), jadi berjalan di subfolder.
+
+## Perintah deploy (jalankan setelah disetujui)
+    cd The-Mumbul-Villas-Website
+    git init && git add . && git commit -m "Website The Mumbul Villas v2"
+    git branch -M main
+    git remote add origin https://github.com/synergydev/themumbulvillas.git
+    git push -u origin main
+Lalu aktifkan GitHub Pages di Settings > Pages (branch main, folder /root).
 
 ## Status fitur
 - Tombol WhatsApp: aktif. Nomor utama 0822-9856-6148 (`wa.me/6282298566148`).
 - Form reservasi: validasi tanggal (check-out harus setelah check-in, check-in tidak boleh lewat), jumlah tamu 1–50.
   Tombol membuka WhatsApp dengan pesan terisi. Tidak menyimpan data dan tidak menampilkan ketersediaan real-time.
 - Ketersediaan dan harga: dikonfirmasi admin. Tidak ada sistem pembayaran.
-- Video YouTube: lazy load (iframe baru dimuat setelah tombol putar ditekan).
+- Video YouTube: video resmi kanal The Mumbul (HHVShXWo98g), lazy load setelah tombol putar ditekan.
 - Peta: Google Maps embed dengan lazy loading (pin -7.6650917, 112.5930455).
 
 ## Hal yang masih perlu dikonfirmasi pemilik
