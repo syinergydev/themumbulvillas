@@ -21,6 +21,9 @@
   /* ---------- Menu mobile ---------- */
   var toggle = document.querySelector('.menu-toggle');
   var mobile = document.getElementById('mobile-menu');
+  var waFloat = document.querySelector('.wa-float');
+  var mainEl = document.querySelector('main');
+  var footerEl = document.querySelector('.site-footer');
   function setMenu(open) {
     if (!toggle || !mobile) return;
     toggle.setAttribute('aria-expanded', String(open));
@@ -28,6 +31,9 @@
     mobile.classList.toggle('is-open', open);
     mobile.setAttribute('aria-hidden', String(!open));
     document.body.style.overflow = open ? 'hidden' : '';
+    if (waFloat) waFloat.classList.toggle('is-menu', open);
+    if (mainEl) mainEl.inert = open;
+    if (footerEl) footerEl.inert = open;
   }
   if (toggle && mobile) {
     toggle.addEventListener('click', function () {
@@ -52,10 +58,14 @@
     var dots = heroEl.querySelectorAll('.hero__dot');
     var prev = heroEl.querySelector('[data-prev]');
     var next = heroEl.querySelector('[data-next]');
+    var pauseBtn = heroEl.querySelector('[data-pause]');
     var idx = 0;
     var timer = null;
     var DURATION = 5000;
     var paused = false;
+    var userPaused = false;
+    var iconPause = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>';
+    var iconPlay = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 
     function show(i) {
       idx = (i + slides.length) % slides.length;
@@ -69,18 +79,28 @@
         d.setAttribute('aria-current', n === idx ? 'true' : 'false');
       });
     }
-    function start() {
-      if (reduceMotion || paused) return;
+    function start(force) {
+      if (reduceMotion || userPaused || (!force && paused)) return;
       stop();
       timer = window.setInterval(function () { show(idx + 1); }, DURATION);
     }
     function stop() { if (timer) { window.clearInterval(timer); timer = null; } }
+    function setPaused(p) {
+      userPaused = p;
+      if (pauseBtn) {
+        pauseBtn.setAttribute('aria-pressed', String(p));
+        pauseBtn.setAttribute('aria-label', p ? 'Putar carousel' : 'Jeda carousel');
+        pauseBtn.innerHTML = p ? iconPlay : iconPause;
+      }
+      if (p) stop(); else start(true);
+    }
 
     dots.forEach(function (d, n) {
       d.addEventListener('click', function () { show(n); start(); });
     });
     if (prev) prev.addEventListener('click', function () { show(idx - 1); start(); });
     if (next) next.addEventListener('click', function () { show(idx + 1); start(); });
+    if (pauseBtn) pauseBtn.addEventListener('click', function () { setPaused(!userPaused); });
 
     heroEl.addEventListener('mouseenter', function () { paused = true; stop(); });
     heroEl.addEventListener('mouseleave', function () { paused = false; start(); });
@@ -101,6 +121,16 @@
 
     show(0);
     start();
+  }
+
+  /* ---------- Sembunyikan tombol WhatsApp saat footer terlihat ---------- */
+  var footer = document.querySelector('.site-footer');
+  if (waFloat && footer && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        waFloat.classList.toggle('is-footer', en.isIntersecting);
+      });
+    }, { threshold: 0.04 }).observe(footer);
   }
 
   /* ---------- Reveal saat scroll ---------- */
@@ -138,10 +168,8 @@
     function render() {
       var el = items[cur];
       if (!el) return;
-      lbImg.style.opacity = '0';
-      var img = new Image();
-      img.onload = function () { lbImg.src = img.src; lbImg.alt = el.getAttribute('data-alt') || ''; lbImg.style.opacity = '1'; };
-      img.src = el.getAttribute('data-full') || el.getAttribute('href');
+      lbImg.src = el.getAttribute('data-full') || el.getAttribute('href');
+      lbImg.alt = el.getAttribute('data-alt') || '';
       lbCap.textContent = el.getAttribute('data-caption') || '';
       lbCount.textContent = (cur + 1) + ' / ' + items.length;
     }
@@ -152,6 +180,8 @@
       lb.classList.add('is-open');
       lb.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
+      if (waFloat) waFloat.classList.add('is-lightbox');
+      [mainEl, footerEl, document.querySelector('.site-header'), waFloat, mobile].forEach(function (n) { if (n) n.inert = true; });
       render();
       lb.querySelector('.lightbox__close').focus();
     }
@@ -159,6 +189,8 @@
       lb.classList.remove('is-open');
       lb.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
+      if (waFloat) waFloat.classList.remove('is-lightbox');
+      [mainEl, footerEl, document.querySelector('.site-header'), waFloat, mobile].forEach(function (n) { if (n) n.inert = false; });
       if (lastFocus) lastFocus.focus({ preventScroll: true });
     }
     function step(d) { cur = (cur + d + items.length) % items.length; render(); }
@@ -269,6 +301,11 @@
     ci.min = todayISO();
     co.min = todayISO();
 
+    form.addEventListener('focusin', function () { if (waFloat) waFloat.classList.add('is-form'); });
+    form.addEventListener('focusout', function (e) {
+      if (waFloat && !form.contains(e.relatedTarget)) waFloat.classList.remove('is-form');
+    });
+
     ci.addEventListener('change', function () {
       if (ci.value) {
         var next = new Date(ci.value + 'T00:00:00');
@@ -330,7 +367,17 @@
       if (catatan && catatan.value.trim()) lines.push('Catatan: ' + catatan.value.trim());
       lines.push('', 'Mohon info ketersediaan dan harga terbaru. Terima kasih.');
       var url = 'https://wa.me/' + WA_MAIN + '?text=' + encodeURIComponent(lines.join('\n'));
-      window.open(url, '_blank', 'noopener');
+      var win = window.open(url, '_blank', 'noopener');
+      if (!win && alertBox) {
+        alertBox.textContent = 'Popup diblokir oleh browser. ';
+        var fallback = document.createElement('a');
+        fallback.href = url;
+        fallback.target = '_blank';
+        fallback.rel = 'noopener';
+        fallback.textContent = 'Buka WhatsApp di sini';
+        alertBox.appendChild(fallback);
+        alertBox.classList.add('is-visible');
+      }
     });
   }
 
